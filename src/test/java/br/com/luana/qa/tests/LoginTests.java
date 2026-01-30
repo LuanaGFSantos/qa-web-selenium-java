@@ -1,4 +1,3 @@
-
 package br.com.luana.qa.tests;
 
 import br.com.luana.qa.pages.InventoryPage;
@@ -55,6 +54,40 @@ public class LoginTests extends BaseTest {
                     .getErrorMessage();
 
             Assertions.assertFalse(error.isBlank(), "Mensagem de erro deveria aparecer.");
+        }
+
+        @Test
+        @Severity(SeverityLevel.NORMAL)
+        @DisplayName("Login com ambos os campos em branco deve exibir erro")
+        void ambosCamposEmBranco_deveExibirErro() {
+            String error = new LoginPage()
+                    .open(baseUrl)
+                    .loginInvalid("", "")
+                    .getErrorMessage();
+            Assertions.assertFalse(error.isBlank(), "Mensagem de erro deveria aparecer.");
+        }
+
+        @Test
+        @Severity(SeverityLevel.NORMAL)
+        @DisplayName("Login com usuário bloqueado deve exibir erro de bloqueio")
+        void usuarioBloqueado_deveExibirErro() {
+            String error = new LoginPage()
+                    .open(baseUrl)
+                    .loginInvalid("locked_out_user", "secret_sauce")
+                    .getErrorMessage();
+            Assertions.assertTrue(error.toLowerCase().contains("locked") || error.toLowerCase().contains("bloqueado"),
+                    "Mensagem de bloqueio não exibida: " + error);
+        }
+
+        @Test
+        @Severity(SeverityLevel.NORMAL)
+        @DisplayName("Inventário deve exibir elementos principais após login válido")
+        void inventario_deveExibirElementosPrincipais() {
+            InventoryPage inv = new LoginPage()
+                    .open(baseUrl)
+                    .loginValid("standard_user", "secret_sauce");
+            Assertions.assertTrue(inv.isLoaded(), "Inventário não carregou corretamente.");
+            // Aqui você pode adicionar mais asserts para outros elementos se InventoryPage for expandida
         }
     }
 }
